@@ -29,7 +29,6 @@ export default async (
   if (!Array.isArray(options)) {
     options = [options];
   }
-  options[0].fileName = options[0].fileName || 'Untitled';
   const types = [];
   let type = null;
   if (
@@ -49,12 +48,12 @@ export default async (
       accept: {},
     };
     if (option.mimeTypes) {
-      if (i === 0 && type) {
-        option.mimeTypes.push(type);
-      }
-      option.mimeTypes.map((mimeType) => {
+      for (const mimeType of option.mimeTypes) {
         types[i].accept[mimeType] = option.extensions || [];
-      });
+      }
+      if (i === 0 && type) {
+        types[i].accept[type] = option.extensions || [];
+      }
     } else if (type) {
       types[i].accept[type] = option.extensions || [];
     } else {
@@ -75,7 +74,7 @@ export default async (
   const handle =
     existingHandle ||
     (await window.showSaveFilePicker({
-      suggestedName: options[0].fileName,
+      suggestedName: options[0].fileName || 'Untitled',
       id: options[0].id,
       startIn: options[0].startIn,
       types,
